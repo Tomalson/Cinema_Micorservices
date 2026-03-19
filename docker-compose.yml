@@ -1,0 +1,106 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  movie-service:
+    container_name: movie-service-api
+    build:
+      context: .
+      dockerfile: movie_service/Dockerfile
+    environment:
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8000:8000"
+    volumes:
+      - movie_data:/data
+    depends_on:
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  booking-service:
+    container_name: booking-service-api
+    build:
+      context: ./booking_service
+      dockerfile: Dockerfile
+    environment:
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8001:8001"
+    volumes:
+      - booking_data:/data
+    depends_on:
+      movie-service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  auth-service:
+    container_name: auth-service-api
+    build:
+      context: ./auth_service
+      dockerfile: Dockerfile
+    environment:
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8002:8002"
+    volumes:
+      - auth_data:/data
+    restart: unless-stopped
+
+  notification-service:
+    container_name: notification-service
+    build:
+      context: ./notification_service
+      dockerfile: Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
+  api-gateway:
+    container_name: api-gateway
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./api_gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      movie-service:
+        condition: service_started
+      booking-service:
+        condition: service_started
+      auth-service:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  movie_data:
+    name: movie_service_movie_data
+  booking_data:
+    name: movie_service_booking_data
+  auth_data:
+    name: movie_service_auth_data

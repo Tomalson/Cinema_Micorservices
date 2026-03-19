@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema Gate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Archivo+Black&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Archivo Black', 'sans-serif'],
+            body: ['Space Grotesk', 'sans-serif']
+          },
+          colors: {
+            blood: '#e50914',
+            carbon: '#0b0b0d',
+            ash: '#1a1b1f'
+          },
+          boxShadow: {
+            glow: '0 0 40px rgba(229, 9, 20, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="font-body text-zinc-100 min-h-screen bg-carbon bg-[radial-gradient(circle_at_15%_20%,rgba(229,9,20,0.22),transparent_34%),radial-gradient(circle_at_85%_0%,rgba(255,255,255,0.08),transparent_28%),radial-gradient(circle_at_40%_120%,rgba(45,46,50,0.82),transparent_50%)]">
+  <div class="fixed inset-0 pointer-events-none bg-[linear-gradient(transparent_0%,rgba(11,11,13,0.75)_68%,rgba(11,11,13,1)_100%)]"></div>
+
+  <header class="relative z-30 border-b border-zinc-800/70 bg-black/65 backdrop-blur-xl">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-lg bg-blood shadow-glow grid place-content-center font-display text-sm">CG</div>
+        <div>
+          <p class="font-display text-xl tracking-wide">CINEMA GATE</p>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-zinc-400">Now Streaming</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="addMovieBtn" class="hidden px-3 sm:px-4 py-2 text-sm rounded-full bg-blood hover:bg-red-500 transition shadow-glow">Dodaj Film</button>
+        <span id="welcomePill" class="hidden px-3 py-2 rounded-full text-xs sm:text-sm bg-zinc-900 border border-zinc-700"></span>
+        <button id="loginOpenBtn" class="px-3 sm:px-4 py-2 text-sm rounded-full bg-zinc-900 border border-zinc-700 hover:border-zinc-500 transition">Zaloguj</button>
+        <button id="registerOpenBtn" class="px-3 sm:px-4 py-2 text-sm rounded-full bg-zinc-100 text-black hover:bg-white transition">Zarejestruj</button>
+        <button id="logoutBtn" class="hidden px-3 sm:px-4 py-2 text-sm rounded-full bg-zinc-900 border border-zinc-700 hover:border-red-500 transition">Wyloguj</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+    <section class="mt-6 sm:mt-8 rounded-3xl overflow-hidden border border-zinc-800/70 relative min-h-[290px] sm:min-h-[360px]">
+      <img
+        src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1800&q=80"
+        alt="Sala kinowa"
+        class="absolute inset-0 h-full w-full object-cover"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/30"></div>
+      <div class="relative h-full px-6 sm:px-12 py-10 sm:py-14 flex flex-col justify-end gap-4">
+        <p class="text-xs sm:text-sm uppercase tracking-[0.35em] text-zinc-300">Premieres + Live Shows</p>
+        <h1 class="font-display text-4xl sm:text-6xl leading-none">Repertuar na dzis</h1>
+    </section>
+
+    <section class="mt-10">
+      <div class="flex items-center justify-between mb-5 gap-3">
+        <h2 class="font-display text-2xl sm:text-3xl">Filmy</h2>
+        <div id="statusBadge" class="text-xs sm:text-sm px-3 py-1.5 rounded-full border border-zinc-700 bg-zinc-900">Ladowanie...</div>
+      </div>
+
+      <div id="movieGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+      <div id="emptyState" class="hidden mt-8 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/40 p-10 text-center text-zinc-300">
+        Brak filmow do wyswietlenia.
+      </div>
+    </section>
+
+    <section class="mt-12">
+      <div class="flex items-center justify-between mb-5 gap-3">
+        <h2 class="font-display text-2xl sm:text-3xl">Rezerwacje</h2>
+        <div id="bookingStatusBadge" class="text-xs sm:text-sm px-3 py-1.5 rounded-full border border-zinc-700 bg-zinc-900">Ladowanie...</div>
+      </div>
+
+      <div id="bookingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="bookingEmptyState" class="hidden mt-8 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/40 p-10 text-center text-zinc-300">
+        Brak rezerwacji do wyswietlenia.
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed z-50 bottom-5 right-5 px-4 py-3 rounded-xl border border-zinc-700 bg-zinc-900 text-sm opacity-0 translate-y-3 pointer-events-none transition-all duration-300"></div>
+
+  <div id="modalOverlay" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-md"></div>
+
+  <div id="loginModal" class="hidden fixed inset-0 z-50 grid place-items-center px-4">
+    <div class="w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-900/95 shadow-2xl">
+      <div class="p-6 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="font-display text-2xl">Zaloguj</h3>
+        <button data-close="loginModal" class="text-zinc-400 hover:text-white">X</button>
+      </div>
+      <form id="loginForm" class="p-6 space-y-4">
+        <input id="loginUsername" required type="text" placeholder="Username" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <input id="loginPassword" required type="password" placeholder="Haslo" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <button class="w-full rounded-xl bg-blood hover:bg-red-500 px-4 py-3 font-semibold transition">Wejdz</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="registerModal" class="hidden fixed inset-0 z-50 grid place-items-center px-4">
+    <div class="w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-900/95 shadow-2xl">
+      <div class="p-6 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="font-display text-2xl">Zarejestruj</h3>
+        <button data-close="registerModal" class="text-zinc-400 hover:text-white">X</button>
+      </div>
+      <form id="registerForm" class="p-6 space-y-4">
+        <input id="registerUsername" required type="text" placeholder="Username" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <input id="registerPassword" required type="password" placeholder="Haslo" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <select id="registerRole" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood">
+          <option value="user">user</option>
+          <option value="admin">admin</option>
+        </select>
+        <button class="w-full rounded-xl bg-zinc-100 text-black hover:bg-white px-4 py-3 font-semibold transition">Utworz konto</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="addMovieModal" class="hidden fixed inset-0 z-50 grid place-items-center px-4">
+    <div class="w-full max-w-lg rounded-2xl border border-zinc-700 bg-zinc-900/95 shadow-2xl">
+      <div class="p-6 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="font-display text-2xl">Nowy Film</h3>
+        <button data-close="addMovieModal" class="text-zinc-400 hover:text-white">X</button>
+      </div>
+      <form id="addMovieForm" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input id="movieTitle" required type="text" placeholder="Tytul" class="sm:col-span-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <input id="movieDirector" required type="text" placeholder="Rezyser" class="sm:col-span-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <input id="movieYear" required min="1888" max="2099" type="number" placeholder="Rok" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <input id="movieDescription" required type="text" placeholder="Opis" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-blood" />
+        <button class="sm:col-span-2 w-full rounded-xl bg-blood hover:bg-red-500 px-4 py-3 font-semibold transition">Dodaj do repertuaru</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:8080/api';
+    const TOKEN_KEY = 'jwt_token';
+    const POSTER_FALLBACK = 'https://placehold.co/400x600/1a1a1a/e50914?text=Plakat+Filmu';
+    const posterPool = [
+      'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1460881680858-30d872d5b530?auto=format&fit=crop&w=800&q=80'
+    ];
+
+    const state = {
+      token: localStorage.getItem(TOKEN_KEY) || '',
+      user: null,
+      movies: [],
+      bookings: []
+    };
+
+    const moviePaths = {
+      list: ['/movies/', '/movies/movies/'],
+      byId: (id) => [`/movies/${id}`, `/movies/movies/${id}`]
+    };
+
+    const bookingPaths = {
+      list: ['/bookings/', '/bookings/bookings/'],
+      create: ['/bookings/', '/bookings/bookings/']
+    };
+
+    function showToast(message, ok = true) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'fixed z-50 bottom-5 right-5 px-4 py-3 rounded-xl border text-sm transition-all duration-300';
+      toast.classList.add(ok ? 'border-emerald-600' : 'border-red-700');
+      toast.classList.add(ok ? 'bg-emerald-900/60' : 'bg-red-950/70');
+      toast.classList.add('opacity-100');
+      toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function decodeToken(token) {
+      try {
+        const base64Url = token.split('.')[1] || '';
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(base64));
+        return payload;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function authHeaders() {
+      if (!state.token) return {};
+      return { Authorization: `Bearer ${state.token}` };
+    }
+
+    async function fetchWithPathFallback(paths, options = {}) {
+      let lastResponse = null;
+      for (const path of paths) {
+        const response = await fetch(`${API_BASE}${path}`, options);
+        lastResponse = response;
+        if (response.status !== 404) {
+          return response;
+        }
+      }
+      return lastResponse;
+    }
+
+    function applyAuthState() {
+      const loginOpenBtn = document.getElementById('loginOpenBtn');
+      const registerOpenBtn = document.getElementById('registerOpenBtn');
+      const welcomePill = document.getElementById('welcomePill');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const addMovieBtn = document.getElementById('addMovieBtn');
+
+      if (state.user) {
+        loginOpenBtn.classList.add('hidden');
+        registerOpenBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+        welcomePill.classList.remove('hidden');
+        const userRole = String(state.user.role || '').toLowerCase();
+        welcomePill.textContent = `Witaj, ${state.user.sub} (${userRole})`;
+        if (userRole === 'admin') {
+          addMovieBtn.classList.remove('hidden');
+        } else {
+          addMovieBtn.classList.add('hidden');
+        }
+      } else {
+        loginOpenBtn.classList.remove('hidden');
+        registerOpenBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        welcomePill.classList.add('hidden');
+        addMovieBtn.classList.add('hidden');
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      const hasOpenModal = ['loginModal', 'registerModal', 'addMovieModal'].some(
+        (modalId) => !document.getElementById(modalId).classList.contains('hidden')
+      );
+      if (!hasOpenModal) {
+        document.getElementById('modalOverlay').classList.add('hidden');
+      }
+    }
+
+    async function loadMovies() {
+      const grid = document.getElementById('movieGrid');
+      const emptyState = document.getElementById('emptyState');
+      const statusBadge = document.getElementById('statusBadge');
+      statusBadge.textContent = 'Ladowanie...';
+
+      const response = await fetchWithPathFallback(moviePaths.list);
+      if (!response || !response.ok) {
+        statusBadge.textContent = 'Blad API';
+        statusBadge.classList.add('border-red-700');
+        showToast('Nie udalo sie pobrac filmow', false);
+        return;
+      }
+
+      state.movies = await response.json();
+      statusBadge.textContent = `${state.movies.length} pozycji`;
+      statusBadge.classList.remove('border-red-700');
+      grid.innerHTML = '';
+
+      if (!state.movies.length) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      state.movies.forEach((movie, index) => {
+        const image = posterPool[index % posterPool.length] || POSTER_FALLBACK;
+        const card = document.createElement('article');
+        card.className = 'group rounded-2xl border border-zinc-800 bg-ash/60 overflow-hidden hover:-translate-y-1 transition duration-300';
+        card.innerHTML = `
+          <div class="relative h-64 overflow-hidden">
+            <img src="${image}" alt="Plakat filmu" class="h-full w-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='${POSTER_FALLBACK}'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            <span class="absolute bottom-3 left-3 text-xs px-2 py-1 rounded-full bg-black/75 border border-zinc-600">${movie.release_year}</span>
+          </div>
+          <div class="p-4 space-y-3">
+            <h3 class="font-semibold text-lg leading-tight">${esc(movie.title)}</h3>
+            <p class="text-zinc-400 text-sm">${esc(movie.director)}</p>
+            <p class="text-zinc-300 text-sm min-h-[48px]">${esc(movie.description)}</p>
+            <div class="pt-2 border-t border-zinc-800 flex items-center justify-between gap-2">
+              <span class="text-xs text-zinc-500">ID ${movie.id}</span>
+              <div data-action-wrap="${movie.id}" class="flex items-center gap-2"></div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      decorateCardActions();
+    }
+
+    function decorateCardActions() {
+      document.querySelectorAll('[data-action-wrap]').forEach((wrapEl) => {
+        const movieId = Number(wrapEl.getAttribute('data-action-wrap'));
+        const userRole = String(state.user?.role || '').toLowerCase();
+        wrapEl.innerHTML = '';
+
+        if (!state.user) {
+          const btn = document.createElement('button');
+          btn.className = 'px-3 py-1.5 rounded-lg border border-zinc-600 text-xs hover:border-white transition';
+          btn.textContent = 'Kup Bilet';
+          btn.onclick = () => openModal('loginModal');
+          wrapEl.appendChild(btn);
+          return;
+        }
+
+        if (userRole === 'user') {
+          const btn = document.createElement('button');
+          btn.className = 'px-3 py-1.5 rounded-lg bg-zinc-100 text-black text-xs hover:bg-white transition';
+          btn.textContent = 'Kup Bilet';
+          btn.onclick = () => buyTicket(movieId);
+          wrapEl.appendChild(btn);
+          return;
+        }
+
+        if (userRole === 'admin') {
+          const buy = document.createElement('button');
+          buy.className = 'px-3 py-1.5 rounded-lg bg-zinc-100 text-black text-xs hover:bg-white transition';
+          buy.textContent = 'Kup Bilet';
+          buy.onclick = () => buyTicket(movieId);
+          wrapEl.appendChild(buy);
+
+          const del = document.createElement('button');
+          del.className = 'px-3 py-1.5 rounded-lg bg-blood text-white text-xs hover:bg-red-500 transition';
+          del.textContent = 'Usun Film';
+          del.onclick = () => deleteMovie(movieId);
+          wrapEl.appendChild(del);
+        }
+      });
+    }
+
+    function renderBookings() {
+      const bookingGrid = document.getElementById('bookingGrid');
+      const bookingEmptyState = document.getElementById('bookingEmptyState');
+      const bookingStatusBadge = document.getElementById('bookingStatusBadge');
+
+      bookingGrid.innerHTML = '';
+      bookingStatusBadge.textContent = `${state.bookings.length} rezerwacji`;
+
+      if (!state.bookings.length) {
+        bookingEmptyState.classList.remove('hidden');
+        return;
+      }
+
+      bookingEmptyState.classList.add('hidden');
+      state.bookings.forEach((booking) => {
+        const movie = state.movies.find((m) => m.id === booking.movie_id);
+        const movieTitle = movie ? movie.title : `Film #${booking.movie_id}`;
+        const isCancelled = booking.status === 'CANCELLED';
+
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-zinc-800 bg-ash/60 p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-semibold text-sm">${esc(booking.user_name)}</p>
+            <span class="text-xs px-2 py-1 rounded-full ${isCancelled ? 'bg-yellow-700/50 border border-yellow-500/40' : 'bg-emerald-700/50 border border-emerald-500/40'}">${esc(booking.status)}</span>
+          </div>
+          <p class="text-sm text-zinc-300">${esc(movieTitle)}</p>
+          <p class="text-xs text-zinc-500">Booking ID ${booking.id}</p>
+        `;
+        bookingGrid.appendChild(card);
+      });
+    }
+
+    async function loadBookings() {
+      const bookingStatusBadge = document.getElementById('bookingStatusBadge');
+
+      if (!state.user || !state.token) {
+        state.bookings = [];
+        renderBookings();
+        bookingStatusBadge.textContent = 'Zaloguj, aby zobaczyc rezerwacje';
+        return;
+      }
+
+      bookingStatusBadge.textContent = 'Ladowanie...';
+
+      const response = await fetchWithPathFallback(bookingPaths.list);
+      if (!response || !response.ok) {
+        bookingStatusBadge.textContent = 'Blad API';
+        showToast('Nie udalo sie pobrac rezerwacji', false);
+        return;
+      }
+
+      const allBookings = await response.json();
+      state.bookings = allBookings.filter((booking) => booking.user_name === state.user.sub);
+      renderBookings();
+    }
+
+    async function login(username, password) {
+      const response = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      if (!response.ok) {
+        throw new Error('Nieprawidlowy login lub haslo');
+      }
+
+      const data = await response.json();
+      localStorage.setItem(TOKEN_KEY, data.access_token);
+      state.token = data.access_token;
+      state.user = decodeToken(data.access_token);
+      applyAuthState();
+      decorateCardActions();
+    }
+
+    async function register(username, password, role) {
+      const response = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, role })
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({ detail: 'Rejestracja nieudana' }));
+        throw new Error(err.detail || 'Rejestracja nieudana');
+      }
+    }
+
+    async function buyTicket(movieId) {
+      if (!state.user) {
+        openModal('loginModal');
+        return;
+      }
+
+      const payload = {
+        user_name: state.user.sub,
+        movie_id: movieId
+      };
+
+      const response = await fetchWithPathFallback(bookingPaths.create, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeaders()
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response || !response.ok) {
+        const err = await response.json().catch(() => ({ detail: 'Nie udalo sie kupic biletu' }));
+        showToast(err.detail || 'Nie udalo sie kupic biletu', false);
+        return;
+      }
+
+      const booking = await response.json().catch(() => null);
+      if (booking && booking.id) {
+        state.bookings.unshift(booking);
+        renderBookings();
+      } else {
+        await loadBookings();
+      }
+
+      alert('Bilet kupiony!');
+      showToast('Zakup biletu zakonczony sukcesem');
+    }
+
+    async function createMovie(payload) {
+      const response = await fetchWithPathFallback(moviePaths.list, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeaders()
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response || !response.ok) {
+        const err = await response.json().catch(() => ({ detail: 'Nie udało sie dodac filmu' }));
+        throw new Error(err.detail || 'Nie udało sie dodac filmu');
+      }
+    }
+
+    async function deleteMovie(movieId) {
+      if (!confirm('Usunac ten film?')) return;
+      const response = await fetchWithPathFallback(moviePaths.byId(movieId), {
+        method: 'DELETE',
+        headers: {
+          ...authHeaders()
+        }
+      });
+
+      if (!response || !response.ok) {
+        const err = await response.json().catch(() => ({ detail: 'Usuwanie nieudane' }));
+        showToast(err.detail || 'Usuwanie nieudane', false);
+        return;
+      }
+
+      showToast('Film usuniety');
+      await loadMovies();
+      await loadBookings();
+    }
+
+    document.getElementById('loginOpenBtn').addEventListener('click', () => openModal('loginModal'));
+    document.getElementById('registerOpenBtn').addEventListener('click', () => openModal('registerModal'));
+    document.getElementById('addMovieBtn').addEventListener('click', () => openModal('addMovieModal'));
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+    });
+
+    document.getElementById('modalOverlay').addEventListener('click', () => {
+      ['loginModal', 'registerModal', 'addMovieModal'].forEach(closeModal);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(TOKEN_KEY);
+      state.token = '';
+      state.user = null;
+      state.bookings = [];
+      applyAuthState();
+      decorateCardActions();
+      renderBookings();
+      showToast('Wylogowano');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        await login(
+          document.getElementById('loginUsername').value.trim(),
+          document.getElementById('loginPassword').value.trim()
+        );
+        showToast('Logowanie udane');
+        closeModal('loginModal');
+        await loadBookings();
+      } catch (err) {
+        showToast(err.message, false);
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        await register(
+          document.getElementById('registerUsername').value.trim(),
+          document.getElementById('registerPassword').value.trim(),
+          document.getElementById('registerRole').value
+        );
+        showToast('Konto utworzone. Teraz sie zaloguj.');
+        closeModal('registerModal');
+      } catch (err) {
+        showToast(err.message, false);
+      }
+    });
+
+    document.getElementById('addMovieForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        await createMovie({
+          title: document.getElementById('movieTitle').value.trim(),
+          director: document.getElementById('movieDirector').value.trim(),
+          release_year: Number(document.getElementById('movieYear').value),
+          description: document.getElementById('movieDescription').value.trim()
+        });
+        closeModal('addMovieModal');
+        showToast('Film dodany');
+        loadMovies();
+      } catch (err) {
+        showToast(err.message, false);
+      }
+    });
+
+    function bootstrapSession() {
+      if (!state.token) {
+        state.user = null;
+        applyAuthState();
+        return;
+      }
+
+      const payload = decodeToken(state.token);
+      if (!payload || !payload.sub || !payload.role) {
+        localStorage.removeItem(TOKEN_KEY);
+        state.token = '';
+        state.user = null;
+      } else {
+        payload.role = String(payload.role).toLowerCase();
+        state.user = payload;
+      }
+      applyAuthState();
+    }
+
+    bootstrapSession();
+    loadMovies();
+    loadBookings();
+  </script>
+</body>
+</html>
