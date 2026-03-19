@@ -99,10 +99,6 @@ JWT tokens with claims:
 }
 ```
 
-**Test Accounts**:
-- Admin: `admin1` / `admin123`
-- User: `user1` / `user123`
-
 **Authorization**: Admins can create/delete movies and buy tickets. Users can only buy tickets.
 
 ---
@@ -111,18 +107,17 @@ JWT tokens with claims:
 
 ```
 cinema-microservices/
-├── docker-compose.yml
-├── requirements.txt
-├── index.html
-├── .env
-├── .env.example
-├── .gitignore
-├── README.md
-├── movie_service/
+├── api_gateway/
 ├── auth_service/
 ├── booking_service/
+├── movie_service/
 ├── notification_service/
-└── api_gateway/
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── index.html
+├── README.md
+└── requirements.txt
 ```
 
 ---
