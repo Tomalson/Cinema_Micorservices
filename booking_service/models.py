@@ -9,4 +9,5 @@ class Booking(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_name = Column(String, nullable=False)
     movie_id = Column(Integer, nullable=False)
-    status = Column(String, nullable=False, default="CONFIRMED")
+    status = Column(String, default="PENDING")
+    stripe_session_id = Column(String, nullable=True)

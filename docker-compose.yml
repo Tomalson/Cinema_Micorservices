@@ -43,6 +43,7 @@ services:
       dockerfile: Dockerfile
     environment:
       - PYTHONUNBUFFERED=1
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
     ports:
       - "8001:8001"
     volumes:

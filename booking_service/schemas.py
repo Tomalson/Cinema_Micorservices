@@ -13,3 +13,7 @@ class BookingOut(BaseModel):
     status: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CheckoutResponse(BaseModel):
+    checkout_url: str

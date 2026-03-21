@@ -1,8 +1,8 @@
 # 🎬 Cinema Microservices System
 
-A production-ready cinema booking platform demonstrating modern microservices architecture with event-driven design, API gateway pattern, caching strategies, and JWT-based RBAC.
+A production-ready cinema booking platform demonstrating modern microservices architecture with event-driven design, API gateway pattern, caching strategies, Stripe checkout payments, and JWT-based RBAC.
 
-**Tech Stack**: FastAPI • Docker • Nginx • Redis • RabbitMQ • SQLAlchemy • JWT
+**Tech Stack**: FastAPI • Docker • Nginx • Redis • RabbitMQ • SQLAlchemy • Stripe • JWT
 
 ---
 
@@ -16,6 +16,7 @@ graph TB
     AuthSvc["🔐 Auth Service<br/>FastAPI"]
     MovieSvc["🎥 Movie Service<br/>+ Redis"]
     BookingSvc["🎫 Booking Service"]
+    Stripe["💳 Stripe Checkout"]
     
     Redis["💾 Redis"]
     RabbitMQ["📨 RabbitMQ"]
@@ -25,6 +26,8 @@ graph TB
     Gateway -->|/auth/*| AuthSvc
     Gateway -->|/movies/*| MovieSvc
     Gateway -->|/bookings/*| BookingSvc
+    BookingSvc -->|Create session| Stripe
+    Stripe -->|Success callback| BookingSvc
     MovieSvc -->|Cache| Redis
     BookingSvc -->|Events| RabbitMQ
     RabbitMQ -->|Consume| NotifSvc
@@ -43,6 +46,7 @@ graph TB
 
 **Backend**: FastAPI • Uvicorn • SQLAlchemy • Pydantic  
 **Auth**: PyJWT (HS256) • bcrypt + passlib  
+**Payments**: Stripe Checkout  
 **Cache**: Redis (Cache-Aside pattern)  
 **Message Queue**: RabbitMQ (pika)  
 **API Gateway**: Nginx  
@@ -128,6 +132,7 @@ cinema-microservices/
 SECRET_KEY=change_this_in_production
 DATABASE_URL=sqlite:///./cinema.db
 API_GATEWAY_URL=http://localhost:8080
+STRIPE_SECRET_KEY=sk_test_your_key_here
 ```
 
 ---

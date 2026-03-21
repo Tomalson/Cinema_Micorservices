@@ -468,19 +468,16 @@
       if (!response || !response.ok) {
         const err = await response.json().catch(() => ({ detail: 'Nie udalo sie kupic biletu' }));
         showToast(err.detail || 'Nie udalo sie kupic biletu', false);
+        alert('Cos poszlo nie tak przy rezerwacji.');
         return;
       }
 
-      const booking = await response.json().catch(() => null);
-      if (booking && booking.id) {
-        state.bookings.unshift(booking);
-        renderBookings();
+      const data = await response.json().catch(() => null);
+      if (data && data.checkout_url) {
+        window.location.href = data.checkout_url;
       } else {
-        await loadBookings();
+        alert('Blad: Serwer nie zwrocil linku do platnosci.');
       }
-
-      alert('Bilet kupiony!');
-      showToast('Zakup biletu zakonczony sukcesem');
     }
 
     async function createMovie(payload) {

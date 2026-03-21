@@ -16,7 +16,7 @@ def create_booking(db: Session, booking: schemas.BookingCreate) -> models.Bookin
     db_booking = models.Booking(
         user_name=booking.user_name,
         movie_id=booking.movie_id,
-        status="CONFIRMED",
+        status="PENDING",
     )
     db.add(db_booking)
     db.commit()
